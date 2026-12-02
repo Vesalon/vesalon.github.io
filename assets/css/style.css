@@ -304,8 +304,17 @@ a:hover {
 
 /* Mobile */
 @media (max-width: 768px) {
+  /* Solid bar so text doesn't show through on scroll; links drop
+     below the name when they don't fit on one line */
   .nav {
     padding: 1rem 1.5rem;
+    background: #000;
+    flex-wrap: wrap;
+    row-gap: 0.4rem;
+  }
+
+  .nav-logo {
+    font-size: 1.8rem;
   }
 
   .nav-links {
@@ -317,7 +326,7 @@ a:hover {
   }
 
   .page {
-    padding: 6rem 1.5rem 3rem;
+    padding: 7rem 1.5rem 3rem;
   }
 
   .page h1 {
@@ -325,7 +334,7 @@ a:hover {
   }
 
   .post {
-    padding: 6rem 1.5rem 3rem;
+    padding: 7rem 1.5rem 3rem;
   }
 
   .post-title {

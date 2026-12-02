@@ -101,7 +101,7 @@
 /* Mobile: skip animation entirely */
 @media (max-width: 768px) {
   .nav {
-    background: transparent;
+    background: #000;
     padding-top: 1rem;
     padding-bottom: 1rem;
   }
@@ -116,7 +116,7 @@
 
   .home-content {
     max-width: 100%;
-    padding: 6rem 1.5rem 3rem;
+    padding: 7rem 1.5rem 3rem;
     background: rgba(0, 0, 0, 0.95);
   }
 

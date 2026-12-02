@@ -12,7 +12,7 @@ Current projects:
 
 - **Particle sizing from light scattering.** Using nonnegative matrix factorization with model selection to decide how many particle populations a dynamic light scattering measurement can actually resolve. Preprint coming soon.
 - **An AI agent for materials discovery.** An LLM agent that lets a materials scientist screen thousands of perovskite oxides in plain language. It answers by querying expert-designed descriptors, so every result can be traced back. Its top candidates are now moving through synthesis and testing in the lab.
-- **Mixed-precision optimization for physics-informed neural networks.** With Amanda Bienz, developing Gauss–Newton methods in JAX that do most of their linear algebra in fast, low precision without losing accuracy.
+- **Mixed-precision optimization for physics-informed neural networks.** Developing Gauss–Newton methods in JAX that do most of their linear algebra in fast, low precision without losing accuracy.
 
 Before my PhD I spent five years as a machine learning engineer, most recently building retrieval-augmented assistants at Fitch Ratings. I studied discrete mathematics at **Georgia Tech**.
 

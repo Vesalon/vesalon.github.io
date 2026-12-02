@@ -2,16 +2,24 @@
 layout: home
 ---
 
+<img class="profile-photo" src="/assets/img/ves.jpg" alt="Ves Grantcharov on Capri">
+
 # About Me
 
-I am a PhD student at the **University of New Mexico** in the interdisciplinary **Nanoscience and Microsystems Engineering** program, working within the **Smart Tensors Group** at **Los Alamos National Laboratory**. My work is focused on the intersection of mathematical theory, high-performance computing, and machine learning. I find the most fulfillment in **"full-stack" research**: bridging the gap between abstract mathematical underpinnings, efficient numerical optimization, and scalable implementation to solve complex problems.
+I'm a third-year PhD candidate in Nanoscience and Microsystems Engineering at the **University of New Mexico**, working with the Smart Tensors Group at **Los Alamos National Laboratory**. I work on machine learning for science: recovering structure from indirect, noisy measurements, making the optimizers behind scientific models faster, and building AI agents that help scientists search for new materials.
 
-Currently, my research focuses on **Scientific ML (SciML) and Optimization**, specifically investigating how **neural networks** and **second-order optimization** can be applied to scientific domains. This includes developing **JAX-based optimizers** for inverse problems. While my current focus is on SciML, I have a background in information retrieval, recently publishing a **Domain-Specific RAG** architecture at **ICMLA 2024** that has already garnered 34 citations according to Google Scholar.
+Current projects:
 
-Prior to starting my PhD, I spent five years working, including as a **Machine Learning Engineer** and **Applied Scientist**, where I specialized in developing software systems like **learning-to-rank** search and **agentic RAG** chatbots, taking them from prototypes into large-scale production. My foundation is a degree in **Discrete Mathematics** with a minor in CS-Intellgence from **Georgia Tech**, complemented by research in **additive combinatorics** and competitive success in the **Putnam Mathematical Competition** and **ACM ICPC** as well as creative hackathons like the **Moog Hackathon**.
+- **Particle sizing from light scattering.** Using nonnegative matrix factorization with model selection to decide how many particle populations a dynamic light scattering measurement can actually resolve. Preprint coming soon.
+- **An AI agent for materials discovery.** An LLM agent that lets a materials scientist screen thousands of perovskite oxides in plain language. It answers by querying expert-designed descriptors, so every result can be traced back. Its top candidates are now moving through synthesis and testing in the lab.
+- **Mixed-precision optimization for physics-informed neural networks.** With Amanda Bienz, developing Gauss–Newton methods in JAX that do most of their linear algebra in fast, low precision without losing accuracy.
+
+Before my PhD I spent five years as a machine learning engineer, most recently building retrieval-augmented assistants at Fitch Ratings. I studied discrete mathematics at **Georgia Tech**.
+
+I'm looking for a summer 2027 research internship in AI for scientific discovery.
 
 ---
 
 ## Contact
 
-Get in touch via [email](mailto:ves@unm.com) or find me on: [LinkedIn](https://www.linkedin.com/in/ves-grantcharov/), [GitHub](https://github.com/Vesalon), [Google Scholar](https://scholar.google.com/citations?user=tyQm-wUAAAAJ), [Research Gate](https://www.researchgate.net/profile/Vesselin-Grantcharov)
+Get in touch via [email](mailto:ves@unm.edu) or find me on: [LinkedIn](https://www.linkedin.com/in/ves-grantcharov/), [GitHub](https://github.com/Vesalon), [Google Scholar](https://scholar.google.com/citations?user=tyQm-wUAAAAJ), [Research Gate](https://www.researchgate.net/profile/Vesselin-Grantcharov)

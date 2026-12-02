@@ -8,93 +8,86 @@ colorlinks: true
 ---
 \pagenumbering{gobble}
 \centerline{\Huge Ves Grantcharov}
+\vspace{0.4em}
+\centerline{\href{mailto:ves@unm.edu}{ves@unm.edu} $\cdot$ \href{https://vesgrantcharov.com}{vesgrantcharov.com} $\cdot$ \href{https://github.com/Vesalon}{GitHub} $\cdot$ \href{https://scholar.google.com/citations?user=tyQm-wUAAAAJ}{Google Scholar} $\cdot$ \href{https://www.linkedin.com/in/ves-grantcharov/}{LinkedIn}}
+
+**Research interests:** scientific machine learning, inverse problems, and numerical optimization; AI agents for scientific discovery.
 
 # Education
 
-**University of New Mexico** (2024 - present)
-PhD in Nanoscience and Microsystems Engineering
+\textbf{\large University of New Mexico} \hfill 2024 – present (expected early 2028)\
+PhD Candidate, Nanoscience and Microsystems Engineering\
+Advisor: Dimiter Petsev. Mentors: Boian Alexandrov (LANL), Amanda Bienz (UNM)
 
-**Georgia Institute of Technology** (2014 - 2019)
-BSc in Discrete Mathematics, Minor in Computer Science (Intelligence)
+\textbf{\large Georgia Institute of Technology} \hfill 2014 – 2019\
+BSc, Discrete Mathematics; Minor, Computer Science (Intelligence)
 
 # Publications
 
-- Ryan C Barron\*, **Vesselin Grantcharov**\*, Selma Wanna, Maksim E Eren, Manish Bhattarai, Nicholas Solovyev, George Tompkins, Charles Nicholas, Kim Ø Rasmussen, Cynthia Matuszek, Boian S Alexandrov. "Domain-Specific Retrieval-Augmented Generation Using Vector Stores, Knowledge Graphs, and Tensor Factorization." ICMLA 2024.
+- Ryan C. Barron\*, **Vesselin Grantcharov**\*, Selma Wanna, Maksim E. Eren, Manish Bhattarai, Nicholas Solovyev, George Tompkins, Charles Nicholas, Kim Ø. Rasmussen, Cynthia Matuszek, Boian S. Alexandrov. "Domain-Specific Retrieval-Augmented Generation Using Vector Stores, Knowledge Graphs, and Tensor Factorization." *ICMLA*, 2024. \*Equal contribution; 67 citations.
 
-    \*equal contribution
+- Manish Bhattarai, Ryan Barron, Maksim E. Eren, Minh N. Vu, **Vesselin Grantcharov**, Ismael Ismael, Valentin Stanev, Cynthia Matuszek, Vladimir I. Valtchinov, Kim Rasmussen, Boian S. Alexandrov. "HEAL: Hierarchical Embedding Alignment Loss for Improved Retrieval and Representation Learning." *KnowledgeNLP Workshop, COLING*, 2025.
 
+- **Vesselin Grantcharov**, Boian Alexandrov, Dimiter Petsev, Duc Truong. "NMF*k* for Recovering Particle Size Distributions from Dynamic Light Scattering." To be submitted to *Journal of Chemical Physics*.
 
-- Manish Bhattarai, Ryan Barron, Maksim E. Eren, Minh N. Vu, **Vesselin Grantcharov**, Ismael Ismael, Valentin Stanev, Cynthia Matuszek, Vladimir I Valtchinov, Kim Rasmussen, Boian S. Alexandrov. "HEAL: Hierarchical Embedding Alignment Loss for Improved Retrieval and Representation Learning." KnowledgeNLP Workshop @ COLING 2025.
-
-- [Manuscript in preparation] Blind Source Separation Model for Identification of Sub-populations in Dynamic Light Scattering. Target: Journal of Chemical Physics.
+- **Vesselin Grantcharov** et al. An LLM agent for expert-driven screening of perovskite oxides. *In preparation.*
 
 # Research Experience
 
-## University of New Mexico / Los Alamos National Laboratory
-*PhD Researcher, [Smart Tensors Group](https://tensors.lanl.gov/team/)* (2024 - present)\
-*Advisor: Dimiter Petsev (UNM), Mentor: Boian Alexandrov (LANL)*\
-*Funded by LANL through Spring 2025*
+\textbf{\large University of New Mexico / Los Alamos National Laboratory} \hfill 2024 – present\
+*PhD Researcher, [Smart Tensors Group](https://tensors.lanl.gov/team/)*
 
-**Blind source separation for dynamic light scattering spectroscopy**
+**Particle size distributions from dynamic light scattering.** Adapted NMF*k*, a model-selection method from nonnegative matrix factorization, to determine how many particle populations a light-scattering measurement can resolve, an ill-posed Laplace inversion. NMF*k* recovers distributions more accurately than the standard regularized (CONTIN) and Bayesian (RJMCMC) methods at every noise level tested, and resolves populations down to a 1.75× size ratio, where CONTIN needs 2.25×.
 
-Developing method for identifying sub-populations in polydisperse (multimodal) samples from DLS data, addressing limitations of existing techniques that practitioners distrust for mixture analysis. Formulated problem as Laplace inversion with Gaussian mixture priors and working toward a separability criterion analogous to Rayleigh's criterion in optics. Implemented box-constrained second-order trust-region optimizer in JAX to handle the ill-posed inverse problem. Manuscript in preparation targeting Journal of Chemical Physics.
+**AI agent for perovskite materials discovery.** Built an LLM agent with which a materials scientist screens 2,240 experimentally reported perovskite oxides in plain language. The agent answers by querying expert-designed descriptors rather than generating numbers, so every result is traceable. Its top candidates are now moving through synthesis and experimental testing.
 
-**Domain-specific retrieval-augmented generation**
+**Retrieval-augmented generation for scientific literature.** Co-developed a RAG system combining knowledge graphs, vector search, and tensor factorization for materials-science literature (ICMLA 2024), with follow-up work on embedding alignment (COLING 2025 workshop).
 
-Contributing to information retrieval system for materials science research, currently focused on perovskite literature. Designed hybrid architecture routing queries between graph database (for bibliometric/trend queries) and vector search (for semantic retrieval over research text) based on query classification. Published at ICMLA 2024 (35 citations); follow-up work on hierarchical embedding alignment published at KnowledgeNLP 2025.
+\textbf{\large University of New Mexico} \hfill 2026 – present\
+*Research Assistant with Amanda Bienz*
 
-## University of New Mexico
-*Research Assistant, advised by Amanda Bienz* (2025 - present)
-
-**Distributed second-order optimization for neural networks**
-
-Investigating whether curvature-informed optimization can be wall-time competitive for deep learning. Building on Hessian-free methods (Martens & Sutskever, 2012), replacing conjugate gradient with LSQR for solving the Gauss-Newton subproblem, avoiding explicit formation of Jacobian or Hessian matrices. Implemented distributed dense LSQR using MPI all-reduce; extending to GPU/NCCL with JAX.
+**Mixed-precision second-order optimization for physics-informed neural networks.** Developing matrix-free Gauss–Newton methods in JAX that run the inner linear solve in FP32, which is up to 64× faster than FP64 on AI-oriented GPUs. Showed that Craig's method tolerates FP32 far better than the standard dual formulation, and derived estimates predicting where FP32 stops being safe. Reusing one FP64 Nyström preconditioner across steps, training reaches target loss 1.8× faster than in full precision.
 
 \newpage
 
-## Georgia Tech
-*Undergraduate Researcher, advised by Ernest Croot* (2018 - 2019)
+\textbf{\large Georgia Institute of Technology} \hfill 2018 – 2019\
+*Undergraduate Researcher with Ernest Croot*
 
-**Additive combinatorics and the cap set problem**
+**Additive combinatorics.** Searched for large cap sets, sets with no three-term arithmetic progression, using isomorphism-reduced graph search.
 
-Explored lower bounds for cap sets (maximal sets of vectors containing no three-term arithmetic progressions). Developed software for representing, validating, and constructing cap sets via graph search; reduced state-space through isomorphism identification.
+\textbf{\large Los Alamos National Laboratory} \hfill Summer 2016\
+*Intern*
 
-## Los Alamos National Laboratory
-*Intern* (Summer 2016)
-
-Developed Julia packages for nonnegative matrix factorization and SVM, integrated into MADS.jl library.
+Developed official Julia packages for nonnegative matrix factorization and support vector machines in the MADS.jl ecosystem.
 
 # Industry Experience
 
-## Fitch Ratings
-*Senior Machine Learning Engineer* (2022 - 2024), New York
+\textbf{\large Fitch Ratings}, New York \hfill 2022 – 2024\
+*Senior Machine Learning Engineer*
 
-Built retrieval-augmented generation system over 270k research documents, from initial prototype to production feature for premium subscribers. Diagnosed relevance failures in naive RAG approach and developed NER-based query preprocessing to extract entities (company, industry, year) for metadata filtering, improving retrieval from demo-able to production-ready. Explored agentic RAG architectures using LangGraph. Feature announced in [public press release](https://www.fitchsolutions.com/news/fitch-genie-ai-chat-solution-added-to-fitch-ratings-pro-research-platform-22-07-2025) after departure.
+- Built and shipped a RAG assistant over 270k research documents to premium subscribers ([press release](https://www.fitchsolutions.com/news/fitch-genie-ai-chat-solution-added-to-fitch-ratings-pro-research-platform-22-07-2025)), fixing poor retrieval relevance with entity-based query filtering.
+- Led LLM-based extraction of ESG metrics from company reports.
 
-Led ML for ESG data extraction project automating metric extraction from company documents using instruction-tuned LLMs. Developed custom heuristics for paragraph segmentation using spatial and textual features of document elements.
+\textbf{\large Lifion by ADP}, New York \hfill 2020 – 2022\
+*Machine Learning Engineer / Applied Scientist*
 
-## Lifion by ADP
-*Machine Learning Engineer / Applied Scientist* (2020 - 2022), New York
+- Designed learning-to-rank search personalization and hybrid vector–lexical search.
 
-Proposed and implemented learning-to-rank model to personalize search results based on user history, drawing on approaches from Yelp's search ranking. Implemented hybrid search combining HNSW vector indices with n-gram matching before vector databases were widely available.
+\textbf{\large Georgia-Pacific}, Atlanta \hfill 2019 – 2020\
+*Data Engineer*
 
-## Georgia Pacific
-*Data Engineer* (2019 - 2020), Atlanta
-
-Developed LSTM model for predicting plywood quality grades from time series data of dryer temperatures and line velocity, supporting manufacturing optimization.
+- Predicted plywood quality grades from manufacturing sensor time series.
 
 # Awards
 
-Student Research Grant, University of New Mexico (2026)
-
-Graduate Student Excellence Award, University of New Mexico School of Engineering (2025)
-
-Putnam Mathematical Competition - 70th percentile (2016), 60th percentile (2015)
-
-ACM ICPC Southeast Regionals - 4th place (2018)
+Student Research Grant, University of New Mexico \hfill 2026\
+Graduate Student Excellence Award, UNM School of Engineering \hfill 2025\
+ACM ICPC Southeast Regional, 4th place \hfill 2018\
+Putnam Mathematical Competition, 70th and 60th percentile \hfill 2016, 2015
 
 # Skills
 
-**Graduate Coursework:** Deep Reinforcement Learning, Parallel Processing, Numerical Linear Algebra, Numerical ODEs, Stochastics, Material Characterization Methods, Chemistry and Physics at the Nanoscale, Nanofabrication
-
-**Languages & Tools:** Python (JAX, PyTorch, NumPy, SciPy, Pandas, LangChain/LangGraph), C, MPI/NCCL, CUDA, Slurm, SQL, Spark/Deltalake, Elastic/OpenSearch, Neo4J, AWS, Azure, GCP, Jenkins, Docker, Kubernetes, LaTeX, Git, Bash
+**Languages and libraries:** Python (JAX, PyTorch, NumPy, SciPy), C, CUDA, Julia, SQL\
+**Systems:** MPI/NCCL, Slurm, Docker, Kubernetes, AWS, Azure, GCP\
+**LLM tooling:** LangGraph, Neo4j, vector search\
+**Graduate coursework:** Numerical Linear Algebra, Numerical ODEs, Parallel Processing, Deep Reinforcement Learning, Stochastics, Advanced Microsystems Engineering, Engineering Electromagnetism, Material Characterization Methods, Chemistry and Physics at the Nanoscale

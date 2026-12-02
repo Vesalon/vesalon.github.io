@@ -141,3 +141,26 @@ body.no-webgl #toggle-btn {
 body.no-webgl .home-content {
   background: rgba(0, 0, 0, 0.95);
 }
+/* Profile photo */
+.profile-photo {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 6px;
+  margin-bottom: 2rem;
+}
+
+.home-content ul {
+  margin: 0 0 1.25rem 1.25rem;
+}
+
+.home-content li {
+  font-size: 1.1rem;
+  line-height: 1.7;
+  color: #aaa;
+  margin-bottom: 0.75rem;
+}
+
+.home-content strong {
+  color: #ddd;
+}

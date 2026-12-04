@@ -342,6 +342,15 @@ a:hover {
   }
 }
 
+.post-content ul,
+.post-content ol {
+  margin: 0 0 1.5rem 1.5rem;
+}
+
+.post-content li {
+  margin-bottom: 0.5rem;
+}
+
 /* Figures and video inside posts scale to the column */
 .post img,
 .post video {
@@ -349,4 +358,24 @@ a:hover {
   max-width: 100%;
   height: auto;
   margin: 1.5rem auto 0.5rem;
+}
+
+/* Tables in posts */
+.post table {
+  border-collapse: collapse;
+  margin: 1.5rem auto;
+  font-size: 0.9rem;
+}
+
+.post th,
+.post td {
+  padding: 0.3rem 0.7rem;
+  border-bottom: 1px solid #333;
+}
+
+/* Long display equations scroll sideways on narrow screens */
+.post-content mjx-container[display="true"] {
+  overflow-x: auto;
+  overflow-y: hidden;
+  max-width: 100%;
 }

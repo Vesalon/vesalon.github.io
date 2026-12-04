@@ -341,3 +341,12 @@ a:hover {
     font-size: 1.8rem;
   }
 }
+
+/* Figures and video inside posts scale to the column */
+.post img,
+.post video {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 1.5rem auto 0.5rem;
+}

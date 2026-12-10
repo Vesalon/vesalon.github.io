@@ -7,7 +7,7 @@ math: true
 
 Perovskites are crystals with the formula $$\mathrm{ABX_3}$$: a larger cation on the A site, a smaller cation on the B site, and an anion X such as oxygen. Two or more elements can also share a site. In the simplest case, $$\mathrm{A}_{x}{\mathrm{A}'}_{1-x}\mathrm{BX}_{3}$$, elements A and A′ split the A site in the proportion $$x$$, and each choice of elements and proportions is a different material. There are far more candidates than any lab could make, so finding the few worth making starts with rapid screening: filtering crystal structures by **descriptors**, heuristics we designed to estimate from a structure or a composition how a compound is likely to behave.
 
-The screening criteria change as the work progresses: which elements on which site, how much geometric distortion is too much, what value to rank candidates by. Previously, each change required someone rewriting a query or a script while the scientist waited. With my collaborators at UNM and F-REI, I built an AI agent that answers these questions in plain language. The language model plans the work and explains the results, but deterministic, versioned code computes every descriptor value.
+The screening criteria change as the work progresses: which elements on which site, how much geometric distortion is too much, what value to rank candidates by. Previously, each change required someone rewriting a query or a script while the scientist waited. With my collaborators at Unveristy of New Mexico and F-REI, I built an AI agent that answers these questions in plain language. The language model plans the work and explains the results, but deterministic, versioned code computes every descriptor value.
 
 This post comes ahead of a paper, now in preparation, that covers the underlying science in depth, from the descriptors themselves to the experimental results; here I describe the AI system and the screening process, and keep the chemistry general so as not to preempt the paper.
 
@@ -16,7 +16,7 @@ This post comes ahead of a paper, now in preparation, that covers the underlying
 ![Four stages from left to right, each costlier per candidate: a descriptor table of about a thousand perovskite oxides, computed once so its cost is amortized; an agent screen at seconds per step, producing a ranked shortlist; optional DFT at hours to days each, narrowing to a few worth making; and synthesis and characterization at weeks each, where one new candidate has been made and came out single-phase. A fast loop circles the agent screen; a slow loop returns from the lab to the descriptor table, as lab results refine the screen.](/assets/img/perovskite-agent/fig2-screening-loop.png)
 *Each stage costs more per candidate than the last, so each sees far fewer candidates.*
 
-A DFT calculation can take hours to days per compound, after which synthesizing and characterizing one in the lab takes *weeks*. The screen exists to downselect candidates: discard the nonstarters cheaply, so that only a handful of reach DFT and fewer still reach the lab. The agent performs each round of downselection in seconds. In a conversation, a scientist can narrow thousands of structures to a ranked shortlist, adding or relaxing a criterion at each step.
+A DFT calculation can take hours to days per compound, after which synthesizing and characterizing one in the lab takes *weeks*. The screen exists to downselect candidates: discard the nonstarters cheaply, so that only a handful reach DFT and fewer still reach the lab. The agent performs each round of downselection in seconds. In a conversation, a scientist can narrow thousands of structures to a ranked shortlist, adding or relaxing a criterion at each step.
 
 ## The fast loop
 
@@ -47,4 +47,4 @@ What my collaborators valued most was the pipeline under the agent: clean crysta
 
 In one conversation, a collaborator used the agent to downselect a few thousand structures to a short ranked list. One of its proposals was a composition the group had not made before and judged worth pursuing. They have since synthesized it as the intended single-phase perovskite, and characterization is under way.
 
-I will update this blog and likely make the agent and it's data available when the final paper reaches publication! 
+I will update this blog and likely make the agent and its data available when the final paper reaches publication! 

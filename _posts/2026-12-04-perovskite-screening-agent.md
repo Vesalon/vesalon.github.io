@@ -4,11 +4,15 @@ title: "LLM-assisted materials discovery, built on deterministic tools"
 date: 2026-12-04
 ---
 
-Perovskites are a large family of crystals built on one structural pattern, with thousands of known members and many more possible by swapping the elements on each site. Finding the few worth making starts with rapid screening: materials scientists filter candidate crystal structures by descriptors, heuristics we designed to estimate from a structure or a composition how a compound is likely to behave. Their questions change as they go (which elements on which site, how much distortion is too much, what to rank by), and each change has meant someone rewriting a query or a script while the scientist waits. I built an AI agent that answers these questions in plain language. A language model plans the work and explains the results; deterministic, versioned code computes every number.
+Perovskites are crystals with the formula $$\mathrm{ABX_3}$$: a larger cation on the A site, a smaller cation on the B site, and an anion X such as oxygen. Two or more elements can also share a site. In the simplest case, $$\mathrm{A_xA'_{1-x}BX_3}$$, elements A and A′ split the A site in the proportion $$x$$, and each choice of elements and proportions is a different material. There are far more candidates than any lab could make, so finding the few worth making starts with rapid screening: filtering crystal structures by descriptors, heuristics we designed to estimate from a structure or a composition how a compound is likely to behave.
+
+The screening questions change as the work goes on: which elements on which site, how much distortion is too much, what to rank by. Each change used to mean someone rewriting a query or a script while the scientist waited. With collaborators at F-REI and the University of New Mexico, I built an AI agent that answers these questions in plain language. A language model plans the work and explains the results; deterministic, versioned code computes every number.
+
+This post comes ahead of a paper, now in preparation, that covers the underlying science in depth, from the descriptors themselves to the experimental results; here I describe the AI system and the screening process, and keep the chemistry general so as not to preempt the paper.
 
 ## Screen fast, validate only what survives
 
-![Four stages from left to right, each costlier per candidate: a descriptor table of about a thousand perovskite oxides computed once; a plain-language agent screen taking seconds per step and producing a ranked shortlist; optional DFT at hours to days each, narrowing to a few worth making; and synthesis and testing at weeks each, where the first compound came out single-phase as intended. A fast loop circles the agent screen; a slow loop returns from the lab to the descriptor table, where lab results refine the criteria for the next screen.](/assets/img/perovskite-agent/fig2-screening-loop.png)
+![Four stages from left to right, each costlier per candidate: a descriptor table of about a thousand perovskite oxides, computed once so its cost is amortized; an agent screen at seconds per step, producing a ranked shortlist; optional DFT at hours to days each, narrowing to a few worth making; and synthesis and characterization at weeks each, where one new candidate has been made and came out single-phase. A fast loop circles the agent screen; a slow loop returns from the lab to the descriptor table, as lab results refine the screen.](/assets/img/perovskite-agent/fig2-screening-loop.png)
 *Each stage costs more per candidate than the last, so each sees far fewer candidates.*
 
 A DFT calculation takes hours to days per compound, and synthesizing and characterizing one in the lab takes weeks. The screen exists to downselect: to discard the nonstarters while that is still cheap, so that only a handful of candidates reach DFT and fewer still reach the lab. The agent turns each round of downselection into seconds. In one conversation, a scientist narrows thousands of structures to a ranked shortlist, adding or relaxing a criterion at each step. Results from the lab then return to the screen: whether a compound behaves as its descriptors predicted tells the scientists which thresholds to tighten in the next round.
@@ -40,10 +44,6 @@ What my collaborators valued most was the pipeline under the agent: clean crysta
 
 ## From screen to lab
 
-In one conversation with the agent, a collaborator narrowed a few thousand structures to a short ranked list. Near the top, the agent ranked a composition from my collaborators' own line of research. The first compound synthesized from that shortlist came out as the intended single-phase structure, and more are being made and characterized now.
+In one conversation, a collaborator used the agent to narrow a few thousand structures to a short ranked list. One of its proposals was a composition the group had not made before and judged worth pursuing. They have since synthesized it as the intended single-phase perovskite, and characterization is under way.
 
-## The paper
-
-This post describes the AI system and is shared ahead of the paper. The manuscript, now in preparation, covers the materials science: the descriptors themselves, the compounds they select, and what synthesis and characterization show about them.
-
-This work is with Boian Alexandrov, Dimiter Petsev, Sam Grosso, Lok-kun Tsui (F-REI) and Fernando Garzon (UNM). A live demo is available on request.
+A live demo is available on request.

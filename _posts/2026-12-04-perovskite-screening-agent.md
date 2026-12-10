@@ -1,17 +1,17 @@
 ---
 layout: post
-title: "The language model never produces a number"
+title: "LLM-assisted materials discovery, built on deterministic tools"
 date: 2026-12-04
 ---
 
-Materials scientists screening for new compounds ask questions that keep changing: which elements on which site, how much distortion is too much, what to rank by. Each change usually means someone rewrites a query or a script while the scientist waits. Working with materials scientists, I built an AI agent that lets the scientist ask those questions in plain language and get a ranked, traceable answer in seconds.
+Perovskites are a large family of crystals built on one structural pattern, with thousands of known members and many more possible by swapping the elements on each site. Finding the few worth making starts with rapid screening: materials scientists filter candidate crystal structures by descriptors, heuristics we designed to estimate from a structure or a composition how a compound is likely to behave. Their questions change as they go (which elements on which site, how much distortion is too much, what to rank by), and each change has meant someone rewriting a query or a script while the scientist waits. I built an AI agent that answers these questions in plain language. A language model plans the work and explains the results; deterministic, versioned code computes every number.
 
 ## Screen fast, validate only what survives
 
-![Four stages from left to right, each costlier per candidate: a descriptor table of about a thousand perovskite oxides computed once; a plain-language agent screen taking seconds per step and producing a ranked shortlist; optional DFT at hours to days each, narrowing to a few worth making; and synthesis and testing at weeks each, where the first compound came out single-phase as intended. A fast loop circles the agent screen; a slow loop returns from the lab to the descriptor table.](/assets/img/perovskite-agent/fig2-screening-loop.png)
-*Each stage costs more per candidate than the last, so each sees far fewer candidates. DFT is dashed because we have not run it yet.*
+![Four stages from left to right, each costlier per candidate: a descriptor table of about a thousand perovskite oxides computed once; a plain-language agent screen taking seconds per step and producing a ranked shortlist; optional DFT at hours to days each, narrowing to a few worth making; and synthesis and testing at weeks each, where the first compound came out single-phase as intended. A fast loop circles the agent screen; a slow loop returns from the lab to the descriptor table, where lab results refine the criteria for the next screen.](/assets/img/perovskite-agent/fig2-screening-loop.png)
+*Each stage costs more per candidate than the last, so each sees far fewer candidates.*
 
-A DFT calculation takes hours to days per compound, and making and characterizing one in the lab takes weeks. Only a few candidates can reach those stages, so choosing which ones carries most of the cost. The agent makes that choice fast: in one conversation, a scientist narrows thousands of structures to a ranked shortlist, refining the question in seconds at each step. What the lab learns then shapes the next descriptors and the next questions.
+A DFT calculation takes hours to days per compound, and synthesizing and characterizing one in the lab takes weeks. The screen exists to downselect: to discard the nonstarters while that is still cheap, so that only a handful of candidates reach DFT and fewer still reach the lab. The agent turns each round of downselection into seconds. In one conversation, a scientist narrows thousands of structures to a ranked shortlist, adding or relaxing a criterion at each step. Results from the lab then return to the screen: whether a compound behaves as its descriptors predicted tells the scientists which thresholds to tighten in the next round.
 
 ## The fast loop
 
@@ -29,10 +29,10 @@ What to watch for:
 
 ## How it's built
 
-![System diagram. A scientist asks a lead agent a question and gets a cited answer back. The lead agent plans, delegates and checks its draft, delegating to a literature reviewer, a graph agent, a data agent and domain calculators. The literature side, which is field-independent, parses, chunks, embeds and clusters about ten thousand curated papers into a search index and a knowledge graph. The domain side turns thousands of crystal structures from the Crystallography Open Database into a descriptor table through a descriptor engine that puts a status on every value; the data agent queries it with SQL, and calculators backed by versioned property models and published reference tables answer exactly, without an LLM.](/assets/img/perovskite-agent/fig1-agent-system.png)
-*Peach boxes are language models; grey and white boxes are code. The literature half contains nothing specific to materials; the domain half is where the materials science lives.*
+![System diagram. A scientist asks a lead agent a question and gets a cited answer back. The lead agent plans, delegates and checks its draft, delegating to a literature reviewer, a graph agent, a data agent and calculators. The literature side, which is field-independent, parses, chunks, embeds and clusters about ten thousand curated papers into a search index and a knowledge graph. The domain side has two paths. Thousands of crystal structure files from the Crystallography Open Database pass through a descriptor engine that puts a status on every value, producing a precomputed table with one row per crystal that the data agent queries with SQL. Descriptors that need only the composition come from versioned formula models backed by published reference tables, which the calculators run on demand for any formula, without an LLM.](/assets/img/perovskite-agent/fig1-agent-system.png)
+*Peach boxes are language models; grey and white boxes are code. The literature half contains nothing specific to materials. In the domain half, descriptors that need the full crystal structure are precomputed into a table, and descriptors that need only the chemical formula are computed on demand.*
 
-What my collaborators valued most was the pipeline under the agent: clean structures, descriptors they designed themselves, and answers they can trace back to a calculation. I collected the experimentally reported perovskites in the Crystallography Open Database, decided from their atomic geometry which ones really are perovskites, and computed a table of those descriptors. The language models plan, delegate, write SQL and explain results; every number comes from code. Three guardrails keep it that way:
+What my collaborators valued most was the pipeline under the agent: clean crystal structures, descriptors we designed together, and answers they can trace back to a calculation. I collected the experimentally reported perovskites in the Crystallography Open Database, decided from their atomic geometry which ones really are perovskites, and computed the structure-based descriptors for each into one table. Descriptors that depend only on the chemical formula need no structure file, so calculators compute them for any composition the scientist names. The language models plan, delegate, write SQL and explain results; every number comes from code. Three guardrails keep it that way:
 
 - Every value carries a status label: computed, estimated, missing or not applicable. The code that computes it is deterministic and versioned.
 - Before an answer is shown, a separate check confirms that its numbers and claims are backed by a tool result or a retrieved source. Answers that fail go back for revision.
@@ -40,10 +40,10 @@ What my collaborators valued most was the pipeline under the agent: clean struct
 
 ## From screen to lab
 
-In one conversation with the agent, a collaborator narrowed a few thousand structures to a short ranked list. Near the top, the agent ranked a composition from my collaborators' own line of research. They are now synthesizing compounds from that shortlist. The first came out as the intended single-phase structure, and further testing is under way.
+In one conversation with the agent, a collaborator narrowed a few thousand structures to a short ranked list. Near the top, the agent ranked a composition from my collaborators' own line of research. The first compound synthesized from that shortlist came out as the intended single-phase structure, and more are being made and characterized now.
 
-## What's next
+## The paper
 
-The agent can only use descriptors the experts have already written. The question I find most interesting is whether an agent can propose new ones without giving up the traceability that made this one useful: ground them in the literature, implement them as checked code, and test them against predictions frozen before the experiment. Heavier calculations such as DFT could also sit between the screen and the lab, checking what the descriptors can only approximate.
+This post describes the AI system and is shared ahead of the paper. The manuscript, now in preparation, covers the materials science: the descriptors themselves, the compounds they select, and what synthesis and characterization show about them.
 
-This work is with Boian Alexandrov, Dimiter Petsev, Sam Grosso, Lok-kun Tsui (F-REI) and Fernando Garzon (UNM), and a paper is in preparation. A live demo is available on request.
+This work is with Boian Alexandrov, Dimiter Petsev, Sam Grosso, Lok-kun Tsui (F-REI) and Fernando Garzon (UNM). A live demo is available on request.

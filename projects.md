@@ -7,7 +7,7 @@ title: Projects & Publications
 
 <div class="card">
   <div class="card-title">Domain-Specific Retrieval-Augmented Generation Using Vector Stores, Knowledge Graphs, and Tensor Factorization</div>
-  <div class="card-meta">Ryan C Barron*, Vesselin Grantcharov*, Selma Wanna, Maksim E Eren, Manish Bhattarai, Nicholas Solovyev, George Tompkins, Charles Nicholas, Kim Ø Rasmussen, Cynthia Matuszek, Boian S Alexandrov — ICMLA 2024</div>
+  <div class="card-meta">Ryan C Barron*, Vesselin Grantcharov*, Selma Wanna, Maksim E Eren, Manish Bhattarai, Nicholas Solovyev, George Tompkins, Charles Nicholas, Kim Ø Rasmussen, Cynthia Matuszek, Boian S Alexandrov — ICMLA 2024<br>*Equal contribution (co-first authors)</div>
   <p class="card-description">
     Hybrid information retrieval system for materials science research combining graph databases for bibliometric queries with vector search for semantic retrieval, using query classification to route between approaches.
   </p>
@@ -35,6 +35,9 @@ title: Projects & Publications
   <p class="card-description">
     Using nonnegative matrix factorization with model selection (NMF<i>k</i>) to decide how many particle populations a dynamic light scattering measurement can actually resolve. NMF<i>k</i> recovers size distributions more accurately than the standard CONTIN and RJMCMC methods at every noise level tested, and resolves populations down to a 1.75× size ratio, where CONTIN needs 2.25×. Preprint coming soon.
   </p>
+  <div class="card-links">
+    <a href="{{ '/blog/one-peak-or-two/' | relative_url }}">Blog post</a>
+  </div>
 </div>
 
 <div class="card">
@@ -43,6 +46,9 @@ title: Projects & Publications
   <p class="card-description">
     An LLM agent that lets a materials scientist screen 2,240 experimentally reported perovskite oxides in plain language. It answers by querying expert-designed descriptors rather than generating numbers, so every result can be traced back. Its top candidates are now moving through synthesis and testing in the lab.
   </p>
+  <div class="card-links">
+    <a href="{{ '/blog/perovskite-screening-agent/' | relative_url }}">Blog post</a>
+  </div>
 </div>
 
 <div class="card">
@@ -51,4 +57,7 @@ title: Projects & Publications
   <p class="card-description">
     Developing matrix-free Gauss–Newton methods in JAX that do most of their linear algebra in fast, low precision without losing accuracy. Running the inner solve in FP32 is up to 64× faster than FP64 on AI-oriented GPUs, and reusing one FP64 preconditioner across steps, training reaches target loss 1.8× faster than in full precision.
   </p>
+  <div class="card-links">
+    <a href="{{ '/blog/mixed-precision-gauss-newton/' | relative_url }}">Blog post</a>
+  </div>
 </div>

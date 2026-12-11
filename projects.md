@@ -34,7 +34,6 @@ title: Projects & Publications
 
 <div class="card">
   <div class="card-title">Particle Sizing from Light Scattering</div>
-  <div class="card-meta">2024 – present — UNM / Los Alamos National Laboratory</div>
   <p class="card-description">
     Using nonnegative matrix factorization with model selection (NMF<i>k</i>) to decide how many particle populations a dynamic light scattering measurement can actually resolve. NMF<i>k</i> recovers size distributions more accurately than the standard CONTIN and RJMCMC methods at every noise level tested, and resolves populations down to a 1.75× size ratio, where CONTIN needs 2.25×. Preprint coming soon.
   </p>
@@ -45,7 +44,6 @@ title: Projects & Publications
 
 <div class="card">
   <div class="card-title">An AI Agent for Materials Discovery</div>
-  <div class="card-meta">2024 – present — UNM / Los Alamos National Laboratory</div>
   <p class="card-description">
     An LLM agent that lets a materials scientist screen 2,240 experimentally reported perovskite oxides in plain language. It answers by querying expert-designed descriptors rather than generating numbers, so every result can be traced back. Its top candidates are now moving through synthesis and testing in the lab.
   </p>
@@ -56,7 +54,6 @@ title: Projects & Publications
 
 <div class="card">
   <div class="card-title">Mixed-Precision Optimization for Physics-Informed Neural Networks</div>
-  <div class="card-meta">2026 – present — UNM, with Amanda Bienz — JAX</div>
   <p class="card-description">
     Developing matrix-free Gauss–Newton methods in JAX that do most of their linear algebra in fast, low precision without losing accuracy. Running the inner solve in FP32 is up to 64× faster than FP64 on AI-oriented GPUs, and reusing one FP64 preconditioner across steps, training reaches target loss 1.8× faster than in full precision.
   </p>

@@ -9,7 +9,7 @@ title: Projects & Publications
   <div class="card-title">Domain-Specific Retrieval-Augmented Generation Using Vector Stores, Knowledge Graphs, and Tensor Factorization</div>
   <div class="card-meta">Ryan C Barron*, Vesselin Grantcharov*, Selma Wanna, Maksim E Eren, Manish Bhattarai, Nicholas Solovyev, George Tompkins, Charles Nicholas, Kim Ø Rasmussen, Cynthia Matuszek, Boian S Alexandrov — ICMLA 2024</div>
   <p class="card-description">
-    <span class="card-note">*Equal contribution: Ryan Barron and I are co-first authors.</span><br>
+    <span class="card-note"><b>*Shared first authorship</b></span><br>
     Hybrid information retrieval system for materials science research combining graph databases for bibliometric queries with vector search for semantic retrieval, using query classification to route between approaches.
   </p>
   <div class="card-links">

@@ -134,6 +134,11 @@ a:hover {
   line-height: 1.6;
 }
 
+.card-note {
+  color: #fff;
+  font-weight: 500;
+}
+
 .card-links {
   margin-top: 1rem;
   display: flex;

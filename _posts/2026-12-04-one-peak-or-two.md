@@ -19,7 +19,7 @@ This post explains why the two measurements nearly coincide, and what that means
 <div data-dls-widget="flicker">
 <img src="/assets/img/dls-blog/fig2-flicker.png" alt="Left: simulated light intensity at the detector over time; small particles make it flicker fast, large particles slowly. Right: the autocorrelation of each trace, computed from the simulation (dots), matches the exponential decay predicted by theory (lines).">
 </div>
-*Particles diffusing in the laser beam, and the light they send to the detector, simulated live from the sum of phasors below. Small particles make the light flicker fast, large ones slowly.*
+*A laser wave crosses each vial from the left, and every particle it reaches sends out a ripple. A lens collects the light scattered straight down onto the detector. The arrows are the particles' waves at the detector, added head to tail, and the detector records the squared length of their sum: the sum of phasors below, computed live. Small particles make the light flicker fast, large ones slowly.*
 
 Light scattered by each particle reaches the detector with a phase set by the particle's position. The detected field is a sum of phasors,
 

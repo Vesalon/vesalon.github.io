@@ -19,7 +19,7 @@
   }
 
   function setupCanvas(canvas, w, h) {
-    const dpr = window.devicePixelRatio || 1;
+    const dpr = Math.min(2, window.devicePixelRatio || 1);   // phones at 3x cost 2.25x the pixels for no visible gain
     canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
     canvas.style.width = w + 'px'; canvas.style.height = h + 'px';
     const ctx = canvas.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); return ctx;
@@ -48,86 +48,193 @@
 
   // ------------------------------------------------------------------------
   // Widget 1: particles diffusing -> flickering intensity (a real simulation)
-  // Field E = sum_j exp(i q x_j); intensity |E|^2 / N. Two vials side by side.
+  // A laser wave enters from the left; each particle re-radiates it, and a lens
+  // below the vial collects the light scattered straight down (90 degrees) onto
+  // a detector. Light from particle j reaches the detector with phase
+  // phi_j = k (x_j + h - y_j): path in from the left plus path down to the
+  // vial floor (the lens adds the same path for every ray). That is q.r with
+  // |q| = sqrt(2) k. Detector field E = sum_j exp(i phi_j); intensity |E|^2 / N.
+  // The optical wave is drawn slowed down; the phases and intensity are exact.
+  // Fixed 60 Hz simulation step, so speed is the same at any refresh rate.
   // ------------------------------------------------------------------------
   function flicker(root) {
     const box = shell(root, 300);
-    const canvas = el('canvas', { role: 'img', 'aria-label': 'Animation: small particles jiggle quickly and make the detected light flicker fast; large particles drift slowly and make it flicker slowly.' }, box);
+    const canvas = el('canvas', { role: 'img', 'aria-label': 'Animation: a laser wave crosses two vials of diffusing particles. Each particle sends a wave down to a lens and detector. The waves add up with different phases; small particles make the summed light flicker fast, large particles slowly.' }, box);
     const bar = el('div', { style: 'display:flex;gap:10px;align-items:center;margin-top:6px;font-size:13px' }, box);
     const btn = el('button', { type: 'button', style: 'font:inherit;padding:2px 10px;cursor:pointer' }, bar);
-    el('span', { text: 'Same number of particles in each vial; the large ones are 4× bigger, so they diffuse 4× slower.', style: 'opacity:.8' }, bar);
+    el('span', { text: 'Same number of particles in each vial; the large ones are 4× bigger, so they diffuse 4× slower. The light wave is slowed down to be visible.', style: 'opacity:.8' }, bar);
 
-    const N = 40, K = 5, TAU_SMALL = 0.35;            // speckle forgets in ~0.35 s (small)
+    const N = 10, K = 5, TAU_SMALL = 1.4;              // speckle forgets in ~1.4 s (small)
+    const STEP = 1 / 60, EVERY = 3, HIST = 400;         // trace = last 20 s, at any frame rate
+    const F_OPT = 0.45;                                 // drawn optical cycles per second
+    const LASER = '#C8553D', RMAX_L = 1.7;             // ripples fade out after 1.7 wavelengths
     const vials = [
       { name: 'Small particles', color: C.small, r: 2.2, slow: 1 },
       { name: 'Large particles', color: C.large, r: 5.5, slow: 4 }
     ];
-    let W = 0, H = 0, ctx, vw, vh, q, playing = !reduceMotion, visible = false, last = 0, raf = 0;
-    const HIST = 360;
+    let nstep = 0, W = 0, H = 0, ctx, vw = 0, vh = 0, k, lam, ph, playing = !reduceMotion, visible = false, last = 0, acc = 0, tsim = 0, raf = 0;
     const gauss = rng(3);
+    const wt = () => 2 * Math.PI * F_OPT * tsim;        // drawn optical phase
     function layout() {
-      W = box.clientWidth - 24; H = Math.max(260, Math.min(340, W * 0.5));
+      const w = box.clientWidth - 24;
+      if (w === W) return false;
+      W = w;
+      const stacked = W < 560, pw = stacked ? W : (W - 24) / 2, ow = vw, oh = vh;
+      vw = pw - 22; vh = Math.max(110, Math.min(stacked ? 150 : 170, vw * (stacked ? 0.36 : 0.5)));
+      ph = stacked ? 100 : 110;
+      const PH = 20 + vh + 12 + 24 + 24 + 14 + ph + 16;
+      vials.forEach((v, i) => {
+        v.px = stacked ? 0 : i * (pw + 24); v.py = stacked ? i * (PH + 12) : 0; v.pw = pw;
+        v.vx = v.px + 22; v.vy = v.py + 20;
+        v.lensY = v.vy + vh + 12; v.detY = v.lensY + 24; v.detX = v.vx + vw / 2;
+        v.ry = v.detY + 24;                              // top of the phasor/trace row
+      });
+      H = stacked ? 2 * PH + 12 : PH;
       ctx = setupCanvas(canvas, W, H);
-      vw = (W - 30) / 2; vh = H * 0.48;
-      q = 2 * Math.PI * K / vw;                          // integer K keeps phases periodic
+      k = 2 * Math.PI * K / vw; lam = vw / K;            // integer K keeps phases periodic in x
+      const q2 = 2 * k * k;
       for (const v of vials) {
-        v.D = 1 / (q * q * TAU_SMALL * v.slow);
-        if (!v.x) { v.x = Array.from({ length: N }, () => Math.random() * vw);
-                    v.y = Array.from({ length: N }, () => Math.random() * vh);
-                    v.I = new Float32Array(HIST); v.k = 0; }
+        v.D = 1 / (q2 * TAU_SMALL * v.slow);
+        if (!v.x) {
+          v.x = Array.from({ length: N }, () => Math.random() * vw);
+          v.y = Array.from({ length: N }, () => v.r + Math.random() * (vh - 2 * v.r));
+          v.phi = new Float64Array(N); v.I = new Float32Array(HIST); v.k = 0;
+          v.crest = new Float64Array(N).fill(NaN); v.rings = [];
+        } else {
+          for (let j = 0; j < N; j++) { v.x[j] *= vw / ow; v.y[j] = Math.min(vh - v.r, Math.max(v.r, v.y[j] * vh / oh)); }
+          v.rings = []; v.crest.fill(NaN);
+        }
       }
+      return true;
     }
-    function step(dt) {
+    function step() {
+      tsim += STEP; const rec = ++nstep % EVERY === 0;
       for (const v of vials) {
-        const s = Math.sqrt(2 * v.D * dt);
+        const s = Math.sqrt(2 * v.D * STEP);
         let re = 0, im = 0;
         for (let j = 0; j < N; j++) {
           v.x[j] = (v.x[j] + s * gauss() + vw) % vw;
-          v.y[j] = Math.min(vh - v.r, Math.max(v.r, v.y[j] + s * gauss()));
-          re += Math.cos(q * v.x[j]); im += Math.sin(q * v.x[j]);
+          let y = v.y[j] + s * gauss();                  // reflect off the top and bottom walls
+          if (y < v.r) y = 2 * v.r - y; else if (y > vh - v.r) y = 2 * (vh - v.r) - y;
+          v.y[j] = y;
+          const p = k * (v.x[j] + vh - y); v.phi[j] = p;
+          // a laser crest reaching the particle leaves a ripple centred where it was hit
+          const c = Math.floor((wt() - k * v.x[j]) / (2 * Math.PI));
+          // (one ripple per crest: Brownian back-steps across a crest don't re-fire it)
+          const top = v.crest[j];
+          if (c === top + 1) { v.rings.push({ x: v.x[j], y, t0: tsim }); v.crest[j] = c; }
+          else if (!(Math.abs(c - top) < 2)) v.crest[j] = c;      // start, or x wrapped round
+          re += Math.cos(p); im += Math.sin(p);
         }
-        v.I[v.k % HIST] = (re * re + im * im) / N; v.k++;
+        v.Inow = (re * re + im * im) / N;
+        while (v.rings.length && (tsim - v.rings[0].t0) * F_OPT * lam > RMAX_L * lam) v.rings.shift();
+        if (rec) { v.I[v.k % HIST] = v.Inow; v.k++; }
       }
+    }
+    const mod = (a, m) => ((a % m) + m) % m;
+    function drawPanel(v) {
+      const { vx, vy, px } = v, w = wt();
+      text(ctx, v.name, px, v.py + 13, { bold: true, color: v.color, size: 13 });
+      // laser and incoming wavefronts (crests where k x - w t = 2 pi m)
+      ctx.fillStyle = C.ink; ctx.fillRect(px, vy + vh * 0.38, 12, vh * 0.24);
+      ctx.fillStyle = LASER; ctx.fillRect(px + 12, vy + vh * 0.46, 3, vh * 0.08);
+      ctx.fillStyle = 'rgba(200,85,61,0.04)'; ctx.fillRect(vx, vy, vw, vh);
+      ctx.strokeStyle = LASER; ctx.globalAlpha = 0.45; ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      for (let x = mod(w / k, lam); x < vw; x += lam) { ctx.moveTo(vx + x, vy + 1); ctx.lineTo(vx + x, vy + vh - 1); }
+      ctx.stroke(); ctx.globalAlpha = 1;
+      // scattered wavelets: a crest reaching particle j starts a ring there, and
+      // the ring grows at the same speed as the laser fronts, toward the lens.
+      ctx.save();
+      ctx.beginPath(); ctx.rect(vx, vy, vw, v.lensY - vy); ctx.clip();
+      ctx.strokeStyle = LASER; ctx.lineWidth = 1.2;
+      const RMAX = RMAX_L * lam, DOWN = 0.6;             // emphasize the part headed for the lens
+      for (const g of v.rings) {
+        const r = (tsim - g.t0) * F_OPT * lam;           // grows at the speed of the laser fronts
+        if (r < 1) continue;
+        const X = vx + g.x, Y = vy + g.y, fade = 1 - r / RMAX;
+        ctx.globalAlpha = 0.18 * fade; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.arc(X, Y, r, 0, 2 * Math.PI); ctx.stroke();
+        ctx.globalAlpha = 0.8 * fade; ctx.lineWidth = 1.8;
+        ctx.beginPath(); ctx.arc(X, Y, r, Math.PI / 2 - DOWN, Math.PI / 2 + DOWN); ctx.stroke();
+      }
+      ctx.restore(); ctx.globalAlpha = 1;
+      ctx.strokeStyle = C.grid; ctx.lineWidth = 1; ctx.strokeRect(vx + 0.5, vy + 0.5, vw - 1, vh - 1);
+      // particles brighten as a crest passes over them
+      for (let j = 0; j < N; j++) {
+        const X = vx + v.x[j], Y = vy + v.y[j], hit = Math.pow(0.5 + 0.5 * Math.cos(k * v.x[j] - w), 4);
+        ctx.fillStyle = v.color; ctx.globalAlpha = 0.75 + 0.25 * hit;
+        ctx.beginPath(); ctx.arc(X, Y, v.r, 0, 2 * Math.PI); ctx.fill();
+        if (hit > 0.05) { ctx.globalAlpha = 0.5 * hit; ctx.strokeStyle = LASER; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.arc(X, Y, v.r + 2.5, 0, 2 * Math.PI); ctx.stroke(); }
+      }
+      ctx.globalAlpha = 1;
+      // lens focuses everything heading straight down onto the detector
+      ctx.fillStyle = 'rgba(200,85,61,0.10)';
+      ctx.beginPath(); ctx.moveTo(v.detX - vw * 0.47, v.lensY); ctx.lineTo(v.detX + vw * 0.47, v.lensY); ctx.lineTo(v.detX, v.detY); ctx.fill();
+      ctx.strokeStyle = C.ink; ctx.lineWidth = 1; ctx.fillStyle = 'rgba(56,107,130,0.12)';
+      ctx.beginPath(); ctx.ellipse(v.detX, v.lensY, vw * 0.47, 3.5, 0, 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
+      const g = Math.min(1, v.Inow / 3);
+      ctx.fillStyle = `rgba(232,170,40,${0.2 + 0.6 * g})`;
+      ctx.beginPath(); ctx.arc(v.detX, v.detY, 5 + 11 * g, 0, 2 * Math.PI); ctx.fill();
+      ctx.fillStyle = C.ink; ctx.fillRect(v.detX - 5, v.detY - 2, 10, 6);
+      text(ctx, 'lens', v.vx + vw * 0.03, v.lensY + 14, { size: 11 });
+      text(ctx, 'detector', v.detX + 12, v.detY + 4, { size: 11 });
+
+      // phasor sum: one arrow per particle (its wave's phase at the detector), head to tail; the detector sees |E|^2
+      const bx = px, by = v.ry + 14, R = ph / 2;
+      text(ctx, 'waves added up', bx, v.ry + 6, { size: 11 });
+      ctx.strokeStyle = C.faint; ctx.strokeRect(bx + 0.5, by + 0.5, ph - 1, ph - 1);
+      const sc = 0.6 * R / Math.sqrt(N), cx = bx + R, cy = by + R;
+      ctx.save(); ctx.beginPath(); ctx.rect(bx, by, ph, ph); ctx.clip();
+      ctx.setLineDash([2, 3]); ctx.strokeStyle = C.grid;
+      ctx.beginPath(); ctx.arc(cx, cy, sc * Math.sqrt(N), 0, 2 * Math.PI); ctx.stroke(); ctx.setLineDash([]);
+      ctx.strokeStyle = v.color; ctx.fillStyle = v.color; ctx.lineWidth = 1.5;
+      let ex = 0, ey = 0;
+      for (let j = 0; j < N; j++) {
+        const x1 = cx + sc * ex, y1 = cy + sc * ey; ex += Math.cos(v.phi[j]); ey -= Math.sin(v.phi[j]);
+        ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(cx + sc * ex, cy + sc * ey); ctx.stroke();
+        ctx.beginPath(); ctx.arc(cx + sc * ex, cy + sc * ey, 1.8, 0, 2 * Math.PI); ctx.fill();
+      }
+      const tx = cx + sc * ex, ty = cy + sc * ey, a = Math.atan2(ty - cy, tx - cx);
+      ctx.strokeStyle = C.ink; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(tx, ty); ctx.stroke();
+      ctx.fillStyle = C.ink; ctx.beginPath(); ctx.moveTo(tx, ty);
+      ctx.lineTo(tx - 7 * Math.cos(a - 0.4), ty - 7 * Math.sin(a - 0.4)); ctx.lineTo(tx - 7 * Math.cos(a + 0.4), ty - 7 * Math.sin(a + 0.4)); ctx.fill();
+      ctx.restore();
+
+      // intensity trace
+      const tx0 = bx + ph + 14, tw = v.pw - ph - 14, ty0 = by, th = ph;
+      text(ctx, 'light at the detector = (length of sum)²', tx0, v.ry + 6, { size: 11 });
+      ctx.strokeStyle = C.faint; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(tx0, ty0 + th); ctx.lineTo(tx0 + tw, ty0 + th); ctx.stroke();
+      ctx.strokeStyle = v.color; ctx.lineWidth = 1.3; ctx.beginPath();
+      const n = Math.min(v.k, HIST);
+      for (let m = 0; m < n; m++) {
+        const val = v.I[(v.k - n + m) % HIST];
+        const X = tx0 + tw * (m + HIST - n) / HIST, Y = ty0 + th - th * Math.min(1, val / 4);
+        m ? ctx.lineTo(X, Y) : ctx.moveTo(X, Y);
+      }
+      ctx.stroke();
+      text(ctx, 'time →', tx0 + tw, ty0 + th + 13, { size: 11, align: 'right' });
     }
     function draw() {
       ctx.fillStyle = C.card; ctx.fillRect(0, 0, W, H);
-      vials.forEach((v, i) => {
-        const x0 = i * (vw + 30), y0 = 22;
-        text(ctx, v.name, x0, 14, { bold: true, color: v.color, size: 13 });
-        ctx.strokeStyle = C.grid; ctx.lineWidth = 1; ctx.strokeRect(x0 + 0.5, y0 + 0.5, vw - 1, vh - 1);
-        // laser band, faint
-        ctx.fillStyle = 'rgba(154,93,80,0.07)'; ctx.fillRect(x0, y0 + vh * 0.35, vw, vh * 0.3);
-        ctx.fillStyle = v.color;
-        for (let j = 0; j < N; j++) { ctx.beginPath(); ctx.arc(x0 + v.x[j], y0 + v.y[j], v.r, 0, 2 * Math.PI); ctx.fill(); }
-        // intensity trace
-        const ty = y0 + vh + 22, th = H - ty - 18;
-        text(ctx, 'light at the detector', x0, ty - 6, { size: 11, color: C.ink });
-        ctx.strokeStyle = C.faint; ctx.beginPath(); ctx.moveTo(x0, ty + th); ctx.lineTo(x0 + vw, ty + th); ctx.stroke();
-        ctx.strokeStyle = v.color; ctx.lineWidth = 1.3; ctx.beginPath();
-        const n = Math.min(v.k, HIST);
-        for (let m = 0; m < n; m++) {
-          const val = v.I[(v.k - n + m) % HIST];
-          const px = x0 + vw * (m + HIST - n) / HIST, py = ty + th - th * Math.min(1, val / 4);
-          m ? ctx.lineTo(px, py) : ctx.moveTo(px, py);
-        }
-        ctx.stroke();
-        text(ctx, 'time →', x0 + vw, H - 4, { size: 11, align: 'right' });
-      });
+      vials.forEach(drawPanel);
     }
     function loop(t) {
-      const dt = Math.min(0.05, (t - (last || t)) / 1000); last = t;
-      if (dt > 0) step(dt);
-      draw();
+      acc += Math.min(0.25, (t - (last || t)) / 1000); last = t;
+      let stepped = false;
+      while (acc >= STEP) { step(); acc -= STEP; stepped = true; }
+      if (stepped) draw();                              // caps drawing at 60 fps
       raf = playing && visible ? requestAnimationFrame(loop) : 0;
     }
-    function kick() { if (playing && visible && !raf) { last = 0; raf = requestAnimationFrame(loop); } }
+    function kick() { if (playing && visible && !raf) { last = 0; acc = 0; raf = requestAnimationFrame(loop); } }
     function label() { btn.textContent = playing ? 'Pause' : 'Play'; }
     btn.onclick = () => { playing = !playing; label(); kick(); };
     layout();
-    for (let k = 0; k < HIST; k++) step(1 / 60);         // prefill the traces
+    for (let m = 0; m < HIST * EVERY; m++) step();       // prefill the traces
     draw(); label();
     whenVisible(box, v => { visible = v; kick(); });
-    window.addEventListener('resize', () => { layout(); draw(); });
+    window.addEventListener('resize', () => { if (layout()) draw(); });
   }
 
   // ------------------------------------------------------------------------

@@ -3,11 +3,18 @@
 // static <img> fallback; the fallback stays if JS is off or the widget fails.
 (() => {
   'use strict';
-  const C = {
-    card: '#FAFAF7', ink: '#3A3A3A', grid: '#C9C9C9', faint: '#E6E5DF',
-    small: '#386B82', large: '#9A5D50', one: '#D8B365', two: '#7AAF68',
-    font: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif'
+  // Two themes, matching the static figures (viz/blogstyle.py). The site is dark;
+  // <html data-theme="light"> selects the light palette if the site ever offers one.
+  const THEMES = {
+    dark: { card: '#111111', ink: '#E8E8E4', grid: '#555555', faint: '#2A2A2A',
+            small: '#6EA6C0', large: '#D08A78', one: '#D8B365', two: '#7AAF68', goldText: '#D8B365',
+            band: 'rgba(120,120,120,0.30)', laser: '#E0664A', laserRGB: '224,102,74', lensRGB: '110,166,192' },
+    light: { card: '#FAFAF7', ink: '#3A3A3A', grid: '#C9C9C9', faint: '#E6E5DF',
+             small: '#386B82', large: '#9A5D50', one: '#D8B365', two: '#7AAF68', goldText: '#9A7A2E',
+             band: 'rgba(201,201,201,0.35)', laser: '#C8553D', laserRGB: '200,85,61', lensRGB: '56,107,130' }
   };
+  const C = Object.assign({ font: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif' },
+    THEMES[document.documentElement.dataset.theme === 'light' ? 'light' : 'dark']);
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // Seeded RNG (mulberry32) + Box-Muller, so the "data" are the same for every reader.
@@ -38,7 +45,11 @@
   }
   function shell(root, minH) {
     const box = el('div', { style: `background:${C.card};color:${C.ink};border-radius:6px;padding:12px 12px 10px;margin:1.5rem 0 0.5rem;font-family:${C.font};font-size:14px;line-height:1.4;min-height:${minH}px` });
-    root.replaceChildren(box); return box;
+    root.replaceChildren(box);
+    if (!document.getElementById('dls-btn-css')) el('style', { id: 'dls-btn-css', text:
+      `[data-dls-widget] button{background:${C.faint};color:${C.ink};border:1px solid ${C.grid};border-radius:4px}` +
+      `[data-dls-widget] input[type=range]{accent-color:${C.one}}` }, document.head);
+    return box;
   }
   // Run the animation loop only while the widget is on screen.
   function whenVisible(node, onChange) {
@@ -67,7 +78,7 @@
     const N = 10, K = 5, TAU_SMALL = 1.4;              // speckle forgets in ~1.4 s (small)
     const STEP = 1 / 60, EVERY = 3, HIST = 400;         // trace = last 20 s, at any frame rate
     const F_OPT = 0.45;                                 // drawn optical cycles per second
-    const LASER = '#C8553D', RMAX_L = 1.7;             // ripples fade out after 1.7 wavelengths
+    const LASER = C.laser, RMAX_L = 1.7;             // ripples fade out after 1.7 wavelengths
     const vials = [
       { name: 'Small particles', color: C.small, r: 2.2, slow: 1 },
       { name: 'Large particles', color: C.large, r: 5.5, slow: 4 }
@@ -138,7 +149,7 @@
       // laser and incoming wavefronts (crests where k x - w t = 2 pi m)
       ctx.fillStyle = C.ink; ctx.fillRect(px, vy + vh * 0.38, 12, vh * 0.24);
       ctx.fillStyle = LASER; ctx.fillRect(px + 12, vy + vh * 0.46, 3, vh * 0.08);
-      ctx.fillStyle = 'rgba(200,85,61,0.04)'; ctx.fillRect(vx, vy, vw, vh);
+      ctx.fillStyle = `rgba(${C.laserRGB},0.05)`; ctx.fillRect(vx, vy, vw, vh);
       ctx.strokeStyle = LASER; ctx.globalAlpha = 0.45; ctx.lineWidth = 1.5;
       ctx.beginPath();
       for (let x = mod(w / k, lam); x < vw; x += lam) { ctx.moveTo(vx + x, vy + 1); ctx.lineTo(vx + x, vy + vh - 1); }
@@ -170,9 +181,9 @@
       }
       ctx.globalAlpha = 1;
       // lens focuses everything heading straight down onto the detector
-      ctx.fillStyle = 'rgba(200,85,61,0.10)';
+      ctx.fillStyle = `rgba(${C.laserRGB},0.12)`;
       ctx.beginPath(); ctx.moveTo(v.detX - vw * 0.47, v.lensY); ctx.lineTo(v.detX + vw * 0.47, v.lensY); ctx.lineTo(v.detX, v.detY); ctx.fill();
-      ctx.strokeStyle = C.ink; ctx.lineWidth = 1; ctx.fillStyle = 'rgba(56,107,130,0.12)';
+      ctx.strokeStyle = C.ink; ctx.lineWidth = 1; ctx.fillStyle = `rgba(${C.lensRGB},0.15)`;
       ctx.beginPath(); ctx.ellipse(v.detX, v.lensY, vw * 0.47, 3.5, 0, 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
       const g = Math.min(1, v.Inow / 3);
       ctx.fillStyle = `rgba(232,170,40,${0.2 + 0.6 * g})`;
@@ -335,7 +346,7 @@
       // (c) residual in noise units, clipped at +-8
       frame(R, null);
       const ry = v => R.y + R.h / 2 - (R.h / 2) * Math.max(-8, Math.min(8, v)) / 8;
-      ctx.fillStyle = 'rgba(201,201,201,0.35)'; ctx.fillRect(R.x, ry(2), R.w, ry(-2) - ry(2));
+      ctx.fillStyle = C.band; ctx.fillRect(R.x, ry(2), R.w, ry(-2) - ry(2));
       ctx.strokeStyle = C.grid; ctx.beginPath(); ctx.moveTo(R.x, ry(0)); ctx.lineTo(R.x + R.w, ry(0)); ctx.stroke();
       ctx.fillStyle = C.one;
       for (let i = 0; i < NT; i++) { ctx.beginPath(); ctx.arc(lx(R, tau[i]), ry(res[i]), 2, 0, 2 * Math.PI); ctx.fill(); }
@@ -349,7 +360,7 @@
               : ['clearly wrong: the data rule this out.', C.large];
       verdict.innerHTML = '';
       el('b', { text: `Misfit ≈ ${chi.toFixed(2)}× the noise: ` }, verdict);
-      el('span', { text: v[0], style: `color:${v[1] === C.one ? '#9A7A2E' : v[1]}` }, verdict);
+      el('span', { text: v[0], style: `color:${v[1] === C.one ? C.goldText : v[1]}` }, verdict);
     }
     layout(); render();
     window.addEventListener('resize', () => { layout(); render(); });

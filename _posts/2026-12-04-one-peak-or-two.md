@@ -5,105 +5,89 @@ date: 2026-12-04
 math: true
 ---
 
-Shine a laser through a vial of protein solution and the spot on the wall is not steady. It sparkles: a shifting field of bright grains that blink on and off. That flicker is the measurement. The grains are light scattered by the particles in the vial, and they blink because the particles keep moving. Small particles dart through the water quickly, large ones lumber, so small particles make the light flicker faster.
+When a laser passes through a vial of suspended particles (proteins, nanoparticles, or colloids), the scattered light doesn't hold a steady intensity. Waves from different particles arrive at the detector with different phases and interfere, forming a speckle pattern that flickers as Brownian motion jostles the particles. Smaller particles diffuse faster and make the pattern decorrelate quickly; larger ones move more slowly.
 
-This is dynamic light scattering (DLS), and most biochemistry and nanomaterials labs have an instrument that does it. It sizes proteins, nanoparticles and drug formulations, and it is especially good at catching aggregates, the clumps that can be an early sign a formulation is going bad: a particle scatters light in proportion to the sixth power of its radius, so a trace of clumps can dominate the signal. Which leaves the question a DLS user actually asks: does this vial hold one population of particles, or more than one?
+Dynamic light scattering (DLS) uses that fluctuation rate to size particles in solution, and often to answer a simpler question: does this sample hold one population of particles or multiple (for instance, a protein alongside aggregates)? Before dealing with mixtures, the animation below compares two pure samples whose particles differ in radius by a factor of four.
 
 <div data-dls-widget="flicker">
 <img src="/assets/img/dls-blog/fig2-flicker.png" alt="Left: simulated light intensity at the detector over time; small particles make it flicker fast, large particles slowly. Right: the autocorrelation of each trace, computed from the simulation (dots), matches the exponential decay predicted by theory (lines).">
 </div>
-*Two simulated vials with the same number of particles. The particles on the right are four times larger, so they diffuse four times slower. A laser wave crosses each vial from the left, and every particle it reaches sends out a ripple. A lens collects the light scattered straight down onto the detector. The arrows are the particles' waves at the detector, added head to tail, and the detector records the squared length of their sum: the sum of phasors below, computed live. The light from small particles flickers fast, from large ones slowly.*
+*Two simulated vials with the same number of particles; those on the right are four times larger and diffuse four times slower. As the laser wave crosses each vial from the left, each particle scatters a wave toward the lens and detector below. The phasor diagrams add those waves head to tail, and the detector records the squared length of the sum. Faster diffusion gives faster intensity fluctuations and a steeper autocorrelation decay.*
 
-## The instrument answers an indirect question
+## From flickering light to a Laplace transform
 
-The instrument does not report sizes. It reports a curve: the detector intensity over time, and how quickly that intensity forgets itself. Recovering a size distribution from the curve is an inverse problem. Forward problems predict an observation from a cause; inverse problems start from the observation and infer the cause.
-
-They are everywhere: a CT scanner reconstructs a slice from X-ray attenuation along many lines; a deblurring algorithm estimates the sharp scene behind a smeared photo. What makes them hard is that several causes can produce nearly the same observation, and then noise decides among them. DLS has this structure. Each particle size contributes its own decaying exponential to the measurement, and the instrument adds them up, weighted by how much light each size scatters. Recovering the weights means undoing that average.
-
-## The curve is a Laplace transform
-
-Light scattered by each particle reaches the detector with a phase set by the particle's position. The detected field is a sum of phasors,
+Each particle $$j$$ at position $$\mathbf r_j(t)$$ contributes a wave whose phase at the detector depends on $$\mathbf q\cdot\mathbf r_j(t)$$, where the scattering vector $$\mathbf q$$ is set by the laser wavelength and detector angle. Summing over the illuminated volume gives the electric field,
 
 $$E(t) \propto \sum_j b_j\, e^{i\,\mathbf q\cdot\mathbf r_j(t)},$$
 
-where the scattering vector $$\mathbf q$$ is fixed by the geometry: $$q = (4\pi n/\lambda)\sin(\theta/2)$$ for scattering angle $$\theta$$. As the particles diffuse, the phases wander and the speckle pattern decorrelates. The instrument measures this decorrelation as the intensity autocorrelation $$g_2$$, which the Siegert relation $$g_2 = 1+\beta g_1^2$$ converts into the field autocorrelation
+with scattering amplitude $$b_j$$. Instruments measure the intensity autocorrelation, which maps onto the squared magnitude of the normalized field autocorrelation,
 
 $$g_1(\tau) = \frac{\langle E^*(t)\,E(t+\tau)\rangle}{\langle |E|^2\rangle}.$$
 
-Particles move independently, so the cross terms between different particles average to zero. What's left is one average per particle,
+Independent particles have uncorrelated phases, so cross terms average to zero and only individual particle displacements $$\Delta\mathbf r(\tau) = \mathbf r(t+\tau) - \mathbf r(t)$$ matters:
 
-$$g_1(\tau) = \big\langle e^{\,i\,\mathbf q\cdot\Delta\mathbf r(\tau)} \big\rangle .$$
+$$g_1(\tau) = \big\langle e^{\,i\,\mathbf q\cdot\Delta\mathbf r(\tau)} \big\rangle.$$
 
-That is the characteristic function of the particle's displacement, evaluated at $$\mathbf q$$. For Brownian motion the displacement over a lag $$\tau$$ is Gaussian with variance $$2D\tau$$ per axis, and the characteristic function of a Gaussian is a Gaussian:
+For Brownian motion with diffusivity $$D$$, $$\Delta\mathbf r(\tau)$$ is Gaussian with variance $$2D\tau$$ per axis. Evaluating its characteristic function at $$\mathbf q$$ gives a single exponential,
 
 $$g_1(\tau) = e^{-q^2 D \tau}.$$
 
-One particle size gives one exponential. A sample with many sizes gives a mixture, weighted by how brightly each size scatters:
+A polydisperse sample sums exponentials across sizes, weighted by how brightly each size scatters:
 
-$$g_1(\tau) = \int_0^\infty P(D)\, e^{-q^2 D\tau}\, dD .$$
+$$g_1(\tau) = \int_0^\infty P(D)\, e^{-q^2 D\tau}\, dD.$$
 
-That is a Laplace transform of the diffusivity distribution $$P(D)$$, and the Stokes–Einstein relation $$D = k_BT/6\pi\eta R$$ turns diffusivity into radius. The forward problem is a Laplace transform; the inverse problem, recovering the size distribution, is Laplace inversion. In ML terms: the displacement distribution is a *Gaussian scale mixture*, the instrument hands you its characteristic function, and you want the mixing distribution back.
+Since diffusivity scales inversely with particle radius under the Stokes–Einstein relation, sizing the sample means recovering $$P(D)$$ from $$g_1(\tau)$$. That forward map is a Laplace transform, the same integral behind NMR relaxometry and fluorescence-lifetime analysis.
 
-For a sense of scale: at 90° with a red laser in water, $$1/q \approx 50$$ nm, and the speckle "forgets" once particles have moved about that far. For particles 200 nm across, that takes about a millisecond. The figures write diffusivity as $$\mu$$, in units where $$\mu = 1$$ is roughly that size; larger $$\mu$$ means smaller particles.
+## Inverting the transform
 
-## Why this inverse problem is nasty
-
-Laplace inversion is a textbook ill-posed problem, and DLS is a textbook case. The same inversion underlies NMR relaxometry and fluorescence-lifetime analysis. The two distributions below, one with a single broad peak and one with two distinct peaks, produce measurements that differ by about a quarter of a percent.
+Going forward is easy: pick $$P(D)$$ and you get a smooth curve $$g_1(\tau)$$. Going backwards, inferring $$P(D)$$ from noisy measurements of $$g_1(\tau)$$, is an inverse problem, much like image deblurring or tomography, and Laplace inversion is particularly unforgiving. Compare the two distributions below (in normalized diffusivity $$\mu$$, where larger $$\mu$$ means smaller particles): one broad peak versus two narrow peaks with the exact same mean and variance. Their 90° correlation curves agree to within about 0.25%, so at a typical $$10^{-3}$$ noise level the difference shows up only as a shallow dip late in the decay.
 
 ![Left: two diffusivity distributions with the same mean and variance, one with a single broad peak (gold), one with two narrow peaks (green, its two halves hatched). Right, top: their correlation curves at a 90 degree scattering angle; the gold curve passes through every green point. Right, bottom: noisy two-peak data minus each curve, in units of the noise; the two-peak curve leaves only noise, the one-peak curve leaves a dip late in the decay.](/assets/img/dls-blog/fig1-two-distributions.png)
-*One peak or two, as the instrument sees them. Top right: the gold one-peak curve runs through every green two-peak point. Bottom right: simulated two-peak data with noise $$10^{-3}$$, minus each curve. The only trace of the difference is a shallow dip late in the decay.*
+*Two diffusivity distributions with the same mean and variance (left) and their 90° correlation curves (top right), which nearly overlap. Bottom right: simulated two-peak data with $$10^{-3}$$ noise minus each model curve, scaled by the noise level. The one-peak model leaves only a faint systematic dip late in the decay.*
 
-An inverse problem is ill-posed when its answer does not depend continuously on the data: an arbitrarily small change in the measurement can move the reconstructed distribution arbitrarily far. On a computer, with the distribution binned into a finite set of sizes, the same problem is called ill-conditioned: the matrix that maps bins to data points has singular values that fall off exponentially, so inversion multiplies noise by huge factors. The practical content is the same. The data constrain only a few broad features of the distribution; the rest is chosen by the method.
+In inverse-problem terms, Laplace inversion is ill-posed: the reconstructed distribution doesn't depend continuously on the data, so tiny changes in $$g_1(\tau)$$ can produce huge swings in $$P(D)$$. Discretized onto a size grid, the forward matrix has exponentially decaying singular values, which blow up measurement noise and leave the data constraining only a few coarse features.
 
-The blur becomes visible in log coordinates. Work in log-diffusivity, $$u = \ln D$$, and log-lag, $$s = \ln(q^2\tau)$$. Then $$q^2 D\tau = e^{u+s}$$, and the slope of the measured curve becomes
+Log coordinates show why. Setting $$u = \ln D$$ and $$s = \ln(q^2\tau)$$ so $$q^2 D\tau = e^{u+s}$$, and differentiating with respect to $$s$$, gives
 
 $$-\frac{dg_1}{ds} = \int \rho(u)\, k(u+s)\, du, \qquad k(v) = e^{v}\, e^{-e^{v}},$$
 
-where $$\rho$$ is the distribution per unit $$\ln D$$. In log coordinates, then, DLS is a convolution: the instrument shows you the log-size distribution through a fixed blur. The blur kernel $$k$$ is a familiar object: it is the density of $$\ln X$$ for $$X\sim\mathrm{Exp}(1)$$, a Gumbel distribution with standard deviation $$\pi/\sqrt 6 \approx 1.3$$. Every particle size gets smeared over more than an e-fold.
+where $$\rho(u)$$ is the density per unit $$\ln D$$. The transform is a convolution with a fixed Gumbel blur kernel ($$\ln X$$ for $$X \sim \mathrm{Exp}(1)$$), whose standard deviation is $$\pi/\sqrt 6 \approx 1.3$$. Every feature in log-size is smeared over more than an e-fold before reaching the detector.
 
 ![Left: the one-peak and two-peak distributions (thin lines) and the same distributions after the measurement's fixed blur (thick lines), which are nearly identical broad humps. Right: the fraction of structure that survives the blur, plotted against how fast the structure oscillates in log-size, falls exponentially; it crosses a noise level of 0.001 near 5.5 and 0.00001 near 8.6.](/assets/img/dls-blog/fig3-blur.png)
-*Left: what the measurement "sees" of the two distributions above. After the blur they are almost the same curve. Right: how much of each log-size frequency survives the blur. Detail finer than where the curve crosses the noise level (dots) is gone.*
+*Left: the one-peak and two-peak distributions from above (thin lines) alongside their convolved versions after the Gumbel blur (thick lines), which collapse onto almost the same curve. Right: the kernel's Fourier magnitude against log-size frequency $$\omega$$, with markers where it drops below noise levels of $$10^{-3}$$ and $$10^{-5}$$.*
 
-A blur only causes trouble if it kills frequencies, and this one does so exponentially fast. The Fourier transform of the Gumbel kernel is $$\mathbb E[X^{i\omega}] = \Gamma(1+i\omega)$$, and
+Noise turns that blur into a hard resolution limit because of how fast $$k$$ kills high frequencies. Its Fourier transform is $$\mathbb E[X^{i\omega}] = \Gamma(1+i\omega)$$, with squared magnitude
 
 $$|\Gamma(1+i\omega)|^2 = \frac{\pi\omega}{\sinh \pi\omega} \;\sim\; 2\pi\omega\, e^{-\pi\omega}.$$
 
-Structure in the log-size distribution that oscillates with frequency $$\omega$$ reaches the data attenuated by roughly $$e^{-\pi\omega/2}$$; McWhirter and Pike worked this out in 1978. With noise level $$\sigma$$ it is lost once $$e^{-\pi\omega/2} \lesssim \sigma$$, so the finest structure that survives has $$\omega_c \approx (2/\pi)\ln(1/\sigma)$$. Two peaks about $$\pi/\omega_c$$ apart in log-size are roughly the closest you can separate, so the smallest resolvable size ratio is about
+As McWhirter and Pike showed in 1978, structure oscillating at log-size frequency $$\omega$$ arrives attenuated by roughly $$e^{-\pi\omega/2}$$, dropping below a noise floor $$\sigma$$ past $$\omega_c \approx (2/\pi)\ln(1/\sigma)$$. Two peaks about $$\pi/\omega_c$$ apart in log-size are roughly the closest you can resolve, giving a minimum size ratio around
 
 $$\frac{R_2}{R_1}\Big|_{\min} \approx \exp\!\left(\frac{\pi^2}{2\ln(1/\sigma)}\right).$$
 
-At a noise level of $$10^{-3}$$ that is about 2×; squaring the noise to $$10^{-6}$$ brings it only to about 1.4×. Halving the resolvable log-ratio requires squaring the noise.
+At $$\sigma = 10^{-3}$$ that is roughly 2×; cutting the noise a thousandfold to $$10^{-6}$$ only reaches about 1.4×. Because $$\sigma$$ sits inside a logarithm, halving the resolvable log-ratio requires squaring the noise.
 
 ![The smallest resolvable size ratio plotted against noise level from 0.1 down to one in a billion. It falls steeply at first and then flattens: about 2.04 at noise 0.001 and 1.43 at noise 0.000001.](/assets/img/dls-blog/fig4-resolution.png)
-*The classic resolution estimate. Each step of improvement costs an exponentially better instrument.*
+*The McWhirter–Pike resolution estimate as a function of noise level $$\sigma$$, falling from about 2.04× at $$10^{-3}$$ to 1.43× at $$10^{-6}$$.*
 
-A cumulant expansion makes the same point from the data's side. $$\ln g_1$$ expands in the distribution's cumulants (mean, variance, skewness and so on), with the $$n$$-th term scaled by $$(q^2\tau)^n/n!$$. The two distributions above share their mean and variance, so they differ only from the third cumulant on: terms that matter after $$g_1$$ has mostly decayed, where the dip sits and the signal is weakest.
+## Where the missing information comes from
 
-More scattering angles do not remove the blur. When all sizes scatter equally at all angles, $$g_1$$ depends on $$q$$ and $$\tau$$ only through $$q^2\tau$$, so a new angle shifts the same blurred curve along the log-lag axis. Extra angles help only by averaging down noise, and resolution grows only with $$\ln(1/\sigma)$$, so that lever is weak.
-
-## Below the limit, the method decides
-
-Below the resolution limit, the data cannot tell the candidate answers apart. Try it: the data below come from the two-peak distribution. Fit them with a single peak by turning two dials, then turn up the noise.
+Below that limit, data fit stops separating candidate distributions. Try it below by fitting a single peak to noisy data from the two-peak distribution and turning up the noise.
 
 <div data-dls-widget="fit">
 <img src="/assets/img/dls-blog/fig5-fit-yourself-static.png" alt="Left: the true two-peak distribution and the best single-peak fit to its data. Right: the misfit of that fit, in units of the noise, at three noise levels. At 0.0001 it is a large systematic wiggle, at 0.001 a faint one, and at 0.01 it looks like pure noise.">
 </div>
-*Fit it yourself: one peak against two-peak data. The bottom strip shows the misfit in units of the noise. Without JavaScript you see the best one-peak fit at three noise levels: the misfit is clearly systematic at $$10^{-4}$$, faintly at $$10^{-3}$$, and indistinguishable from noise at $$10^{-2}$$.*
+*Fitting a single peak to noisy data generated from the two-peak distribution, with residuals scaled by the noise level below. In the static fallback, the misfit is clearly systematic at $$10^{-4}$$, faint at $$10^{-3}$$, and buried in noise at $$10^{-2}$$.*
 
-This example has two narrow peaks a factor of two apart. In the benchmark from our paper, which also includes broader and closer peaks, some distributions at noise $$10^{-3}$$ had one-, two- and four-peak recoveries that fit as well as the true distribution did. Every method still returns one answer, so the information that selects it comes from the method:
+That pair sits right near the $$10^{-3}$$ limit (two narrow peaks a factor of two apart). In our upcoming benchmark, which also tests broader and closer peaks, some datasets at $$\sigma = 10^{-3}$$ admit one-, two-, and four-peak recoveries that all fit as well as the truth.
 
-- **Regularized inversion** (CONTIN, the field's workhorse since 1982) adds a smoothness penalty. It removes spurious peaks, but it blurs real ones too, and a single knob sets the balance.
-- **Bayesian sampling** adds priors on the shape and on the number of peaks.
-- **Parametric fitting** assumes a shape, say a mixture of Gaussians, and then has to choose how many components.
+Because every solver still outputs one distribution, the method's inductive bias fills in whatever the measurement erased. Regularized grid solvers like CONTIN (the DLS standard since 1982) add a smoothness penalty, suppressing spurious peaks at the cost of merging real ones when the penalty is too strong. Bayesian methods place explicit priors on shapes and peak counts, while parametric fits assume a family like a Gaussian mixture and have to pick the number of components.
 
-The same holds for learned inverse solvers. A diffusion prior used for deblurring or reconstruction plays the role of CONTIN's penalty: below what the measurement supports, it produces a confident, plausible answer, and a good fit to the data cannot show whether that answer is true. Only data with a known truth can.
+Learned inverse solvers run into the exact same wall. A diffusion prior or neural operator trained on simulated pairs plays the same role as CONTIN's penalty: above the cutoff frequency it still produces a sharp, plausible answer, and small residuals can't tell you whether a recovered peak came from the sample or the prior. Without testing against known ground truth, measurement consistency alone won't catch it.
 
-## Choosing the number of peaks
+## Picking the number of peaks
 
-A correct assumption can beat the resolution limit. If the populations really are roughly Gaussian in diffusivity, assuming that shape constrains the distribution exactly where the data stop. That leaves the other choice: how many components?
+A prior that matches the sample can still beat the generic limit. If the populations are well approximated by Gaussians in diffusivity, fitting a Gaussian mixture supplies structure right where the blur erases it, shifting the problem to choosing how many components $$k$$ to include. Fitting too few merges real populations into one broad hump, while fitting too many lets extra components chase noise.
 
-Too few and you merge real populations; too many and you fit noise with spurious ones. In our paper (preprint coming soon) we borrow an idea from nonnegative matrix factorization, NMF*k*, and choose the number of components by *reproducibility*: fit each candidate number from hundreds of random starting points, and accept it only if every component comes back every time. We benchmark this against regularized inversion and reversible-jump MCMC on distributions where the truth is known, and look at where each assumption helps and where it, rather than the data, decides the answer.
-
-So for the vial at the start, whether the answer is one peak or two depends on the data and the method's assumptions together. Near the resolution limit, a size distribution should be reported with the assumptions that produced it.
+In our paper (preprint coming soon), we adapt an idea from nonnegative matrix factorization (NMF*k*) to pick $$k$$ by reproducibility: run hundreds of fits from random starts for each $$k$$, and accept it only if the recovered components reappear consistently. We benchmark this against CONTIN and reversible-jump MCMC on synthetic distributions with known truth, tracing where a parametric model genuinely improves resolution and where a method's bias ends up choosing the answer on its own.
 
 <script src="/assets/js/dls-widgets.js"></script>

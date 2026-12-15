@@ -7,16 +7,16 @@ math: true
 
 When a laser passes through a vial of suspended particles (proteins, nanoparticles, or colloids), the scattered light doesn't hold a steady intensity. Waves from different particles arrive at the detector with different phases and interfere, forming a speckle pattern that flickers as Brownian motion jostles the particles. Smaller particles diffuse faster and make the pattern decorrelate quickly; larger ones move more slowly.
 
-Dynamic light scattering (DLS) uses that fluctuation rate to size particles in solution, and often to answer a simpler question: does this sample hold one population of particles or multiple (for instance, a protein alongside aggregates)? Before dealing with mixtures, the animation below compares two pure samples whose particles differ in radius by a factor of four.
+Dynamic light scattering (DLS) uses that fluctuation rate to size particles in solution, and often to answer a simpler question: does this sample hold one population of particles or multiple (for instance, a protein alongside aggregates)? To see why tiny displacements swing the intensity so strongly, watch—or drag—three particles below.
 
-<div data-dls-widget="flicker">
-<img src="/assets/img/dls-blog/fig2-flicker.png" alt="Left: simulated light intensity at the detector over time; small particles make it flicker fast, large particles slowly. Right: the autocorrelation of each trace, computed from the simulation (dots), matches the exponential decay predicted by theory (lines).">
+<div data-dls-widget="interference">
+<p><em>Interactive figure (requires JavaScript): three particles moving across diagonal equal-phase bands set the angles of three head-to-tail wave arrows, whose squared sum gives the fluctuating intensity at the 90° detector.</em></p>
 </div>
-*Two simulated vials with the same number of particles; those on the right are four times larger and diffuse four times slower. As the laser wave crosses each vial from the left, each particle scatters a wave toward the lens and detector below. The phasor diagrams add those waves head to tail, and the detector records the squared length of the sum. Faster diffusion gives faster intensity fluctuations and a steeper autocorrelation decay.*
+*Top: incoming ($$\mathbf k_{\text{in}}$$) and 90°-scattered ($$\mathbf k_{\text{out}}$$) wavevectors define the scattering vector $$\mathbf q = \mathbf k_{\text{in}} - \mathbf k_{\text{out}}$$, set by laser wavelength and detector angle. Bottom: inside the zoomed beam, a particle's total path length (in plus out) stays constant along each diagonal band and shifts a full cycle across one along $$\mathbf q$$. The matching wave arrows add head to tail to give $$E$$, and the detector records $$|E|^2$$, from 0 (cancel) to 9 (align).*
 
 ## From flickering light to a Laplace transform
 
-Each particle $$j$$ at position $$\mathbf r_j(t)$$ contributes a wave whose phase at the detector depends on $$\mathbf q\cdot\mathbf r_j(t)$$, where the scattering vector $$\mathbf q$$ is set by the laser wavelength and detector angle. Summing over the illuminated volume gives the electric field,
+Each particle $$j$$ at position $$\mathbf r_j(t)$$ contributes a wave with phase $$\mathbf q\cdot\mathbf r_j(t)$$. Summing over the illuminated volume gives the electric field,
 
 $$E(t) \propto \sum_j b_j\, e^{i\,\mathbf q\cdot\mathbf r_j(t)},$$
 
@@ -24,7 +24,7 @@ with scattering amplitude $$b_j$$. Instruments measure the intensity autocorrela
 
 $$g_1(\tau) = \frac{\langle E^*(t)\,E(t+\tau)\rangle}{\langle |E|^2\rangle}.$$
 
-Independent particles have uncorrelated phases, so cross terms average to zero and only individual particle displacements $$\Delta\mathbf r(\tau) = \mathbf r(t+\tau) - \mathbf r(t)$$ matters:
+Independent particles have uncorrelated phases, so cross terms average to zero and only individual particle displacements $$\Delta\mathbf r(\tau) = \mathbf r(t+\tau) - \mathbf r(t)$$ matter:
 
 $$g_1(\tau) = \big\langle e^{\,i\,\mathbf q\cdot\Delta\mathbf r(\tau)} \big\rangle.$$
 
@@ -32,11 +32,18 @@ For Brownian motion with diffusivity $$D$$, $$\Delta\mathbf r(\tau)$$ is Gaussia
 
 $$g_1(\tau) = e^{-q^2 D \tau}.$$
 
+Under the Stokes–Einstein relation, diffusivity scales inversely with particle radius ($$D \propto 1/R$$), so larger particles fluctuate more slowly and $$g_1(\tau)$$ decays later.
+
+<div data-dls-widget="flicker">
+<img src="/assets/img/dls-blog/fig2-flicker.png" alt="Left: simulated light intensity at the detector over time; small particles make it flicker fast, large particles slowly. Right: the autocorrelation of each trace, computed from the simulation (dots), matches the exponential decay predicted by theory (lines).">
+</div>
+*Two simulated vials of 20 particles; the bottom particles are 4× larger in radius and diffuse 4× slower. Both intensity traces share the same time window and mean $$\langle I\rangle$$, while the live autocorrelation $$g_1(\tau)$$ (dots) tracks $$e^{-q^2 D\tau}$$ (lines). Over the shaded lag $$\tau$$, the small-particle signal has already decorrelated while the large-particle signal remains correlated.*
+
 A polydisperse sample sums exponentials across sizes, weighted by how brightly each size scatters:
 
 $$g_1(\tau) = \int_0^\infty P(D)\, e^{-q^2 D\tau}\, dD.$$
 
-Since diffusivity scales inversely with particle radius under the Stokes–Einstein relation, sizing the sample means recovering $$P(D)$$ from $$g_1(\tau)$$. That forward map is a Laplace transform, the same integral behind NMR relaxometry and fluorescence-lifetime analysis.
+Sizing the sample means recovering $$P(D)$$ from $$g_1(\tau)$$. That forward map is a Laplace transform, the same integral behind NMR relaxometry and fluorescence-lifetime analysis.
 
 ## Inverting the transform
 

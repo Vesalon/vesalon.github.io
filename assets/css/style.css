@@ -379,7 +379,7 @@ a:hover {
 }
 
 /* Long display equations scroll sideways on narrow screens */
-.post-content mjx-container[display="true"] {
+.post-content .katex-display {
   overflow-x: auto;
   overflow-y: hidden;
   max-width: 100%;

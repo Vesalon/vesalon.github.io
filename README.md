@@ -42,7 +42,7 @@ Your content here. Use $inline math$ and $$display math$$.
 
 ## Math Support
 
-Add `math: true` to any page's front matter to enable MathJax:
+Add `math: true` to any page's front matter to enable math (KaTeX):
 
 - Inline: `$E = mc^2$`
 - Display: `$$\int_0^\infty e^{-x^2} dx$$`
